@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De qué está hecho un medidor de nivel: lista de materiales</title>
+<meta name="description" content="Despiece hasta la materia prima de un sensor HC-SR04 con ESP32, su placa, cables, estaño, soldador y panel solar.">
+<style>
+@font-face{font-family:Hanken;src:url(hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--fondo:#fff;--tinta:#13231f;--suave:#51645e;--linea:#cfdad6;--mat:#14584a;--mat2:#1f6b5b;--ama:#ffd23f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 1.0625rem/1.55 Hanken,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.a{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+h1,h2,h3,p{margin:0}h1,h2,h3{text-wrap:balance;line-height:1.08;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:.2em}:focus-visible{outline:3px solid var(--ama);outline-offset:2px;box-shadow:0 0 0 2px var(--tinta)}
+.hero{background:var(--mat);color:#f2faf7;padding:clamp(2.2rem,5vw,4rem) 0}
+h1{font-weight:800;font-size:clamp(2.2rem,6vw,4.4rem);max-width:17ch}
+.hero p{max-width:60ch;margin-top:1.1rem;font-size:1.125rem}
+.mesa{display:block;width:100%;height:auto;margin-top:2rem}
+.mesa text{font:700 9px Hanken,sans-serif;fill:#13231f;text-anchor:middle}.mesa .esc{fill:#cfe6de;font-weight:500;font-size:6px;text-anchor:start}
+.mesa a:hover circle,.mesa a:focus-visible circle{fill:#fff}
+.barra{position:sticky;top:0;z-index:3;background:var(--tinta);color:#f2faf7}
+.barra .a{display:flex;flex-wrap:wrap;gap:.6rem 1.8rem;align-items:center;padding:.7rem 0}
+.barra label{display:flex;align-items:center;gap:.6rem;font-weight:600}
+input[type=number]{width:6.5rem;font:inherit;padding:.4rem .6rem;border:0;border-radius:4px;background:#fff;color:var(--tinta)}
+.seg{display:flex;border:0;padding:0;margin:0;gap:2px}.seg label{gap:0;cursor:pointer}.seg input{position:absolute;opacity:0}
+.seg span{padding:.4rem .9rem;background:#2c423c;font-weight:600}.seg input:checked+span{background:var(--ama);color:var(--tinta)}.seg input:focus-visible+span{outline:3px solid #fff}
+.tot{margin-left:auto;font-weight:700}
+section{padding:clamp(2.6rem,6vw,4.6rem) 0}section+section{border-top:1px solid var(--linea)}
+h2{font-weight:800;font-size:clamp(1.7rem,3.6vw,2.6rem)}.ent{max-width:65ch;margin:.8rem 0 1.8rem;color:var(--suave)}
+details{border-top:2px solid var(--tinta)}details:last-of-type{border-bottom:2px solid var(--tinta)}
+summary{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto 1.2rem;gap:.8rem;align-items:center;padding:1rem 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary:hover h3{text-decoration:underline;text-underline-offset:.18em}
+.no{width:2rem;height:2rem;border-radius:50%;background:var(--ama);display:grid;place-items:center;font-weight:800}
+h3{font-size:1.3rem;font-weight:750;letter-spacing:-.01em}summary small{font-size:1rem;color:var(--suave)}.g{font-weight:750;font-size:1.25rem;white-space:nowrap}
+summary::after{content:"+";font-size:1.6rem;line-height:1;text-align:center}details[open] summary::after{content:"–"}
+.cu{padding:0 0 2rem 3rem}.cu>p{max-width:65ch;margin-bottom:1rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:1rem}
+th,td{padding:.5rem .9rem .5rem 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--linea)}thead th{font-weight:650;color:var(--suave);font-size:.9375rem;vertical-align:bottom}
+.r{text-align:right;white-space:nowrap}tbody th{font-weight:550}.sub{color:var(--suave);font-size:.9375rem;display:block;font-weight:400}
+#ds td:last-child,#ds th:last-child{padding-left:.9rem}h2+.dos{margin-top:1.8rem}.o{white-space:nowrap;font-size:.9375rem;color:var(--suave)}
+.mt td,.mt th{padding-right:.8rem}.mt .z{color:#8b9a95}.mt tbody th{min-width:11rem}.mt .t{font-weight:750}
+.bar{display:block;height:.45rem;background:var(--mat);margin-top:.3rem;min-width:2px}
+button{font:inherit;font-weight:650;padding:.6rem 1rem;border:2px solid var(--tinta);background:#fff;color:inherit;border-radius:4px;cursor:pointer;margin-top:1.4rem}button:hover{background:var(--tinta);color:#fff}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:2rem 4rem;align-items:start}
+.dos h3{margin-bottom:.7rem}.ctl{display:grid;gap:1.2rem}.ctl label{display:grid;gap:.35rem;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--mat)}select{font:inherit;padding:.55rem;border:2px solid var(--tinta);border-radius:4px;background:#fff;color:inherit;width:100%}
+.res{font-size:1.35rem;font-weight:700;line-height:1.3;margin-bottom:1rem}
+.li{padding-left:1.1rem;margin:0;max-width:68ch}.li li{margin-bottom:.6rem}
+.sk{position:absolute;left:-999px}.sk:focus{left:1rem;top:1rem;background:#fff;color:#000;padding:.5rem;z-index:9}
+@media(max-width:640px){.cu{padding-left:0}summary{gap:.6rem}.tot{margin-left:0}.barra{position:static}.ref{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="sk" href="#despiece">Ir al despiece</a>
+<header class="hero"><div class="a">
+<h1>De qué está hecho un medidor de nivel</h1>
+<p>Un sensor de ultrasonidos, un ESP32 con wifi y un panel solar, desmontados hasta la materia prima. También el estaño que los une y el soldador que lo funde.</p>
+<svg class="mesa" viewBox="0 0 520 262" role="group" aria-label="Las ocho partes dibujadas a escala; los cables del panel y del soldador están recortados. Cada número lleva a su despiece.">
+<defs><pattern id="q" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#2f7b6b" stroke-width=".4"/></pattern>
+<pattern id="ce" x="20" y="22" width="35.8" height="92" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="33.8" height="90" rx="1.5" fill="#1b2a4d"/><path d="M12 1V91M24 1V91" stroke="#b9c3d9" stroke-width=".7"/></pattern></defs>
+<rect width="520" height="262" fill="#1f6b5b"/><rect width="520" height="262" fill="url(#q)"/>
+<rect x="15" y="17" width="225" height="195" rx="2" fill="#d5dadd"/><rect x="19" y="21" width="217" height="187" fill="#e9eef2"/><rect x="20" y="22" width="215" height="184" fill="url(#ce)"/>
+<path d="M127 212v14q0 12 14 12h55" fill="none" stroke="#111" stroke-width="3"/><rect x="196" y="233" width="16" height="10" rx="1" fill="#222"/><rect x="212" y="234.5" width="11" height="7" fill="#c9ced1"/>
+<path d="M505 32h15" stroke="#151515" stroke-width="6"/><rect x="395" y="23" width="112" height="18" rx="7" fill="#e6a817"/><rect x="380" y="21" width="24" height="22" rx="5" fill="#20262b"/><rect x="330" y="27" width="52" height="10" fill="#c5cacd"/><path d="M330 28.5 300 30.5 288 32 300 33.5 330 35.5z" fill="#b8784a"/>
+<g id="dpr" hidden style="display:none"><rect x="262" y="60" width="82" height="55" rx="2" fill="#f4f4ef"/><path d="M262 87.500h82" stroke="#d5d5cb" stroke-width="3"/><path d="M267 75h73M267 77.500h73M267 80h73M267 82.500h73M267 93h73M267 95.500h73M267 98h73M267 100.500h73M267 64h73M267 66.500h73M267 109h73M267 111.500h73" stroke="#3a3f41" stroke-width="1" stroke-dasharray="1 1.54"/><path d="M265 69.800h77M265 105.500h77" stroke="#d33" stroke-width=".5"/></g><g id="dpc"><rect x="262" y="62" width="70" height="50" rx="2" fill="#17466f"/><path d="M270 73h50M270 98h50" stroke="#111" stroke-width="2.6"/><path d="M270 73h50M270 98h50" stroke="#d9b65a" stroke-width="1" stroke-dasharray="1 1.54"/><circle cx="265" cy="65" r="1.6" fill="#1f6b5b"/><circle cx="329" cy="65" r="1.6" fill="#1f6b5b"/><circle cx="265" cy="109" r="1.6" fill="#1f6b5b"/><circle cx="329" cy="109" r="1.6" fill="#1f6b5b"/></g>
+<g><rect x="352" y="66" width="54.4" height="27.9" rx="1" fill="#16191c"/><rect x="378" y="71" width="17.6" height="18" fill="#c5cacd"/><path d="M398 72h5v4h-5v4h5v4h-5v4h5" fill="none" stroke="#c9a24a" stroke-width=".9"/><path d="M355 67.6h48M355 92.3h48" stroke="#d9b65a" stroke-width="1.3" stroke-dasharray="1.3 1.24"/><rect x="350.5" y="76" width="6" height="8" fill="#c5cacd"/></g>
+<g><rect x="428" y="68" width="45" height="20" rx="1" fill="#1d4f9e"/><circle cx="437.5" cy="78" r="8" fill="#c5cacd"/><circle cx="463.5" cy="78" r="8" fill="#c5cacd"/><circle cx="437.5" cy="78" r="5.7" fill="#30363a"/><circle cx="463.5" cy="78" r="5.7" fill="#30363a"/><path d="M446.7 88v6M449.2 88v6M451.8 88v6M454.3 88v6" stroke="#c5cacd" stroke-width=".7"/></g>
+<g fill="none" stroke-width="1.6"><path d="M262 140h200" stroke="#d33"/><path d="M262 147h200" stroke="#111"/><path d="M262 154h200" stroke="#f0c419"/><path d="M262 161h200" stroke="#3b82d6"/><path d="M262 168h200" stroke="#f3f3f3"/><path d="M262 175h200" stroke="#7a4b2b"/></g>
+<path d="M262 140h14M262 147h14M262 154h14M262 161h14M262 168h14M262 175h14M448 140h14M448 147h14M448 154h14M448 161h14M448 168h14M448 175h14" stroke="#111" stroke-width="2.5"/>
+<g stroke="#c5cacd" stroke-width=".6"><path d="M262 205h62M262 220h62"/></g><g><rect x="290" y="203.8" width="6.3" height="2.4" rx="1" fill="#d9bd8b"/><rect x="290" y="218.8" width="6.3" height="2.4" rx="1" fill="#d9bd8b"/><path d="M291.6 203.8v2.4M293 203.8v2.4" stroke="#5a3417" stroke-width=".7"/><path d="M291.6 218.8v2.4" stroke="#c22" stroke-width=".7"/></g>
+<path d="M385 213a10 10 0 1 1 20 0 9 9 0 1 1-18 0 8 8 0 1 1 16 0 7 7 0 0 1-3 6q12 6 28-6" fill="none" stroke="#dfe4e6" stroke-width=".8"/>
+<g id="marcas"></g>
+<path d="M440 246h50M440 243.500v5M490 243.500v5" stroke="#cfe6de" stroke-width=".8"/><text class="esc" x="458" y="241">5 cm</text></svg>
+</div></header>
+<div class="barra"><div class="a"><label>Aparatos <input id="n" type="number" min="1" max="1000000" value="1"></label>
+<fieldset class="seg" aria-label="Montaje"><label><input type="radio" name="m" value="pcb" checked><span>PCB</span></label><label><input type="radio" name="m" value="proto"><span>Protoboard</span></label></fieldset>
+<p class="tot" id="tot" role="status"></p></div></div>
+<main>
+<section id="despiece"><div class="a"><h2>Despiece</h2><p class="ent">Pulsa una parte para ver sus piezas. La última columna dice de dónde sale cada dato. «Esquema» significa que la pieza y la cantidad están en el esquema publicado, pero su masa es aproximada. «Fuente» es una cifra publicada, «cálculo» sale de las medidas y «supuesto» es una estimación.</p><div id="ds"></div><button id="csv">Descargar la lista en CSV</button></div></section>
+<section id="materias"><div class="a"><h2>Materias primas</h2><p class="ent">La masa de cada parte, sumada por material. El estaño incluye su merma; las demás pérdidas están más abajo. Las cifras son gramos para la cantidad elegida.</p><div class="tw"><table class="mt" id="mt"></table></div></div></section>
+<section id="merma"><div class="a"><h2>Lo que se gasta y no queda dentro</h2><p class="ent">Fabricar consume más de lo que pesa la pieza. Estas son las pérdidas que se pueden calcular con datos.</p><div class="tw"><table id="me"></table></div></div></section>
+<section id="conexion"><div class="a"><h2>Conexión</h2><p class="ent">Los pines del ESP32 son una propuesta; sirve cualquier otro par libre.</p><div class="dos">
+<div class="tw"><table><thead><tr><th>Cable</th><th>Desde</th><th>Hasta</th></tr></thead><tbody>
+<tr><td>1</td><td>Sensor VCC</td><td>ESP32 5V</td></tr><tr><td>2</td><td>Sensor GND</td><td>ESP32 GND</td></tr><tr><td>3</td><td>ESP32 GPIO 5</td><td>Sensor TRIG</td></tr><tr><td>4</td><td>Sensor ECHO</td><td>Resistencia de 1 kΩ</td></tr><tr><td>5</td><td>Unión de las dos resistencias</td><td>ESP32 GPIO 18</td></tr><tr><td>6</td><td>Resistencia de 2 kΩ</td><td>GND</td></tr></tbody></table></div>
+<div><h3>Por qué 1 kΩ y 2 kΩ</h3><p>ECHO sale a 5 V y el ESP32 trabaja a 3,3 V. El divisor entrega 5 × 2 / (1 + 2) = 3,33 V.</p><p style="margin-top:.8rem">Con la PCB, las pistas hacen el trabajo de los cables 5 y 6, que quedan libres para llevar 5 V y GND.</p></div></div></div></section>
+<section id="energia"><div class="a"><h2>¿Basta el panel de 6 W?</h2><p class="ent">Balance de un día. Supone 130 mA con el aparato despierto y 7 mA dormido, que el panel rinde al 75 % de su potencia nominal y que la powerbank pierde un 15 % al cargar y otro 15 % al descargar.</p><div class="dos">
+<div class="ctl"><label for="hs"><span>Horas de sol pleno al día: <output id="hso"></output></span><input id="hs" type="range" min="1" max="8" step=".1" value="3"></label>
+<label>Funcionamiento<select id="mo"><option value="on">Wifi siempre encendido</option><option value="1">Despierta 5 s cada minuto</option><option value="10" selected>Despierta 5 s cada 10 minutos</option></select></label></div>
+<div role="status"><p class="res" id="er"></p><div class="tw"><table id="et"></table></div></div></div>
+<p class="ent" style="margin:1.6rem 0 0">Muchas powerbanks se apagan solas si el consumo es muy bajo, justo lo que ocurre cuando el ESP32 duerme. Conviene una con modo de baja corriente y que permita cargar y descargar a la vez.</p></div></section>
+<section id="limites"><div class="a"><h2>Qué falta y de dónde salen los datos</h2><div class="dos"><div><h3>No está contado</h3><ul class="li">
+<li>La powerbank y el cable USB de la powerbank al ESP32, que también te hará falta.</li><li>La energía, el agua, los gases y los químicos de fábrica, ni las propias máquinas.</li><li>El oro de los hilos internos y los contactos: son trazas y no tengo una cifra fiable.</li><li>Embalaje y transporte, y las piezas defectuosas.</li></ul>
+<p style="margin-top:1rem">Los supuestos son órdenes de magnitud. Para comprar o fabricar en serie, pesa una muestra o pide la declaración de materiales al proveedor.</p></div>
+<div><h3>Fuentes</h3><ul class="li">
+<li><a href="https://embedded.fel.cvut.cz/sites/default/files/kurzy/lpe/ultrasonic_hc-sr04/Ultrasonic_HC-SR04.pdf">Esquema del HC-SR04</a>, revisión de 2014, Universidad Técnica Checa.</li>
+<li><a href="https://dl.espressif.com/dl/schematics/esp32_devkitc_v4-sch.pdf">Esquema del ESP32-DevKitC V4</a> y <a href="https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf">hoja de datos del WROOM-32</a>, Espressif.</li>
+<li><a href="https://documentation.espressif.com/esp32_datasheet_en.pdf">Hoja de datos del ESP32</a>, tabla 5-4: 95 a 100 mA en recepción y hasta 240 mA al transmitir.</li>
+<li><a href="https://iea-pvps.org/wp-content/uploads/2020/12/IEA-PVPS-LCI-report-2020.pdf">Inventario de ciclo de vida fotovoltaico</a>, IEA PVPS, 2020, tablas 11, 15 y 19.</li>
+<li><a href="https://www.waveshare.com/solar-panel-5.5v-6w.htm">Panel de 6 W de Waveshare</a>: medidas y masa de referencia.</li>
+<li><a href="https://bourns.com/docs/product-mds/cr0603a_mds.pdf">Declaración de materiales de una resistencia 0603</a>, Bourns.</li>
+<li><a href="https://www.weller-tools.com/us/en/industrial-soldering/products/soldering-wire/wsw-sc-m1-08mm-500g-sn07cu35">Hilo de estaño de 0,8 mm</a>, Weller: aleación y 3,5 % de fundente.</li></ul></div></div></div></section>
+</main>
+<script src="datos.js"></script><script>
+const $=s=>document.querySelector(s),nf=(x,d)=>x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:true});
+const gr=mg=>{const g=mg/1000;return g>=1e6?nf(g/1e6,2)+" t":g>=1000?nf(g/1000,2)+" kg":g>=100?nf(g,0)+" g":g>=1?nf(g,1)+" g":g>=.01?nf(g,2)+" g":nf(mg,mg<1?2:1)+" mg"};
+const num=mg=>{const g=mg/1000;return g===0?"":g>=100?nf(g,0):g>=1?nf(g,1):g>=.01?nf(g,2):"<0,01"};
+const OR={E:"Esquema",F:"Fuente",C:"Cálculo",S:"Supuesto"};let N=1,M="pcb";
+const fac=i=>i.fijo?1:N;const abiertos=new Set(["sensor"]);
+const pos={sensor:[482,68],esp32:[416,68],montaje:[343,67],cables:[474,157],resistencias:[334,212],estano:[374,213],soldador:[279,32],panel:[127,114]};
+$("#marcas").innerHTML=ITEMS.map((i,k)=>`<a href="#i-${i.id}" aria-label="${i.n||"Placa o protoboard"}"><circle cx="${pos[i.id][0]}" cy="${pos[i.id][1]}" r="7.500" fill="#ffd23f"/><text x="${pos[i.id][0]}" y="${pos[i.id][1]+3.2}">${k+1}</text></a>`).join("");
+$("#marcas").addEventListener("click",e=>{const a=e.target.closest("a");if(a){const d=document.getElementById(a.getAttribute("href").slice(1));d.open=true}});
+function pinta(){$("#dpc").style.display=M==="pcb"?"":"none";$("#dpr").style.display=M==="pcb"?"none":"";const I=items(M);const T=I.reduce((s,i)=>s+masa(i)*fac(i),0);$("#tot").textContent="Total: "+gr(T);
+$("#ds").innerHTML=I.map((i,k)=>`<details id="i-${i.id}" ${abiertos.has(i.id)?"open":""}><summary><span class="no">${k+1}</span><span><h3>${i.n}</h3><small>${i.sub}</small></span><span class="g">${gr(masa(i)*fac(i))}</span></summary><div class="cu"><p>${i.intro}${i.ref?" Referencia: "+i.ref+".":""}</p><div class="tw"><table><thead><tr><th>Pieza</th><th class="r">Unidades</th><th class="r">Masa por pieza</th><th class="r">Masa total</th><th>Origen</th></tr></thead><tbody>${i.c.map(c=>`<tr><th scope="row">${c[0]}${c[1]?`<span class="sub">${c[1]}</span>`:""}</th><td class="r">${nf(c[2]*fac(i),0)}</td><td class="r">${gr(c[3])}</td><td class="r">${gr(c[2]*c[3]*fac(i))}</td><td class="o">${OR[c[5]]}</td></tr>`).join("")}</tbody></table></div></div></details>`).join("");
+document.querySelectorAll("#ds details").forEach(d=>d.addEventListener("toggle",()=>d.open?abiertos.add(d.id.slice(2)):abiertos.delete(d.id.slice(2))));
+const mm=I.map(i=>{const o=mats(i);for(const k in o)o[k]*=fac(i);return o});const tot=Object.keys(MAT).map(k=>[k,mm.reduce((s,o)=>s+(o[k]||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+const co=["Sensor","ESP32",M==="pcb"?"PCB":"Protoboard","Cables","Resist.","Estaño","Soldador","Panel"];
+$("#mt").innerHTML=`<thead><tr><th>Material</th><th class="r">Total</th>${co.map(c=>`<th class="r">${c}</th>`).join("")}</tr></thead><tbody>${tot.map(([k,v])=>`<tr><th scope="row">${MAT[k][0]}<span class="sub">${MAT[k][1]}</span><span class="bar" style="width:${v/tot[0][1]*100}%"></span></th><td class="r t">${num(v)}</td>${mm.map(o=>`<td class="r">${num(o[k]||0)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+const s=soldar(M),cobre=[[900,.5,2],[1518,.5,2],[459,.5,4]].concat(M==="pcb"?[[3500,.6,2]]:[]).reduce((a,[A,f,c])=>a+A*.035*c*8.96*(1-f),0);
+const si=.030*595.2*1.03*1000,sq=.030*396.1*1000;
+const F=[["Silicio de las células","Se pierde como polvo al cortar las obleas, en recortes y roturas",si,sq],["Cobre de los circuitos","Se disuelve al grabar las pistas; suele recuperarse del baño",cobre/(1)+[[900,.5,2],[1518,.5,2],[459,.5,4]].concat(M==="pcb"?[[3500,.6,2]]:[]).reduce((a,[A,f,c])=>a+A*.035*c*8.96*f,0),null],["Hilo de estaño","Goteo, limpieza de la punta y puntas de hilo",s.bruto,s.neto/(1-SOLD.flux)]];F[1][3]=F[1][2]-cobre;
+$("#me").innerHTML=`<thead><tr><th>Material</th><th class="r">Hay que comprar</th><th class="r">Queda dentro</th><th class="r">Se pierde</th></tr></thead><tbody>${F.map(f=>`<tr><th scope="row">${f[0]}<span class="sub">${f[1]}</span></th><td class="r">${gr(f[2]*N)}</td><td class="r">${gr(f[3]*N)}</td><td class="r">${nf((1-f[3]/f[2])*100,0)} %</td></tr>`).join("")}</tbody>`}
+function ener(){const h=+$("#hs").value,mo=$("#mo").value;$("#hso").textContent=nf(h,1);
+const on=130,du=7;const mA=mo==="on"?on:(on*5+du*(mo*60-5))/(mo*60);const con=mA/1000*5*24,ent=6*h*.75*.85*.85,hm=con/(6*.75*.85*.85);
+$("#er").textContent=ent>=con?`Sí: da ${nf(ent/con,1)} veces lo que gasta.`:`No: solo cubre el ${nf(ent/con*100,0)} % del consumo.`;
+$("#et").innerHTML=`<tbody><tr><th>Consumo medio a 5 V</th><td class="r">${nf(mA,1)} mA</td></tr><tr><th>Energía que gasta al día</th><td class="r">${nf(con,1)} Wh</td></tr><tr><th>Energía útil del panel al día</th><td class="r">${nf(ent,1)} Wh</td></tr><tr><th>Horas de sol mínimas</th><td class="r">${nf(hm,1)} h</td></tr></tbody>`}
+$("#n").addEventListener("input",e=>{const v=Math.floor(+e.target.value);if(v>=1&&v<=1e6){N=v;pinta()}});$("#n").addEventListener("change",e=>e.target.value=N);
+document.querySelectorAll("[name=m]").forEach(r=>r.addEventListener("change",()=>{M=r.value;pinta()}));$("#hs").addEventListener("input",ener);$("#mo").addEventListener("change",ener);
+$("#csv").addEventListener("click",()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"',d=x=>String(+x.toFixed(4)).replace(".",",");const f=[["Parte","Pieza","Referencia","Unidades","Masa por pieza (mg)","Masa total (g)","Origen"].map(q).join(";")];items(M).forEach(i=>i.c.forEach(c=>f.push([q(i.n),q(c[0]),q(c[1]),c[2]*fac(i),d(c[3]),d(c[2]*c[3]*fac(i)/1000),OR[c[5]]].join(";"))));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+f.join("\r\n")],{type:"text/csv"}));a.download=`lista-materiales-${M}-${N}.csv`;a.click();URL.revokeObjectURL(a.href)});
+pinta();ener();
+</script></body></html>
